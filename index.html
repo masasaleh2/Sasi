@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>بدي سلامة الببو تاعي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100vh;
+            font-family: 'Cairo', sans-serif;
+            background: #FFF9E6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(255, 235, 150, 0.25) 0%, transparent 50%),
+                              radial-gradient(circle at 90% 80%, rgba(255, 215, 100, 0.2) 0%, transparent 50%);
+            direction: rtl;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            background: rgba(255, 250, 235, 0.85);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            border-radius: 70px 70px 40px 40px;
+            padding: 24px 24px 30px;
+            box-shadow: 0 25px 60px rgba(200, 160, 80, 0.15);
+            border: 1px solid rgba(255, 215, 150, 0.4);
+            position: relative;
+        }
+
+        /* Loading */
+        .loading-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(255, 250, 235, 0.95);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            transition: opacity 0.7s ease, visibility 0.7s ease;
+        }
+        .loading-overlay.hide {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+        .loading-icon {
+            width: 130px;
+            height: 130px;
+            animation: floatLoad 1.8s infinite alternate ease-in-out;
+        }
+        @keyframes floatLoad {
+            0% { transform: translateY(0) scale(1); }
+            100% { transform: translateY(-22px) scale(1.04); }
+        }
+        .loading-text {
+            margin-top: 22px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #b88a4b;
+            letter-spacing: 3px;
+            background: #FFF3CD;
+            padding: 10px 40px;
+            border-radius: 60px;
+            box-shadow: 0 6px 0 #dbb05c;
+        }
+
+        /* Password */
+        .password-section {
+            background: rgba(255, 240, 200, 0.6);
+            border-radius: 80px;
+            padding: 30px 20px 32px;
+            margin-bottom: 20px;
+            text-align: center;
+            border: 2px solid #FFE082;
+            box-shadow: 0 8px 0 #f5c542;
+        }
+        .password-section label {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #b88a4b;
+            display: block;
+            margin-bottom: 16px;
+        }
+        .password-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 14px;
+        }
+        .password-wrapper input {
+            flex: 1 1 240px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 100px;
+            background: #FFFBEE;
+            box-shadow: 0 4px 12px rgba(200, 160, 80, 0.15);
+            font-size: 1.3rem;
+            font-family: 'Cairo', sans-serif;
+            color: #5c471a;
+            text-align: center;
+            outline: 3px solid transparent;
+            transition: 0.25s;
+            min-width: 180px;
+        }
+        .password-wrapper input:focus {
+            outline: 3px solid #FDD835;
+            box-shadow: 0 0 0 8px rgba(253, 216, 53, 0.2);
+        }
+        .password-wrapper button {
+            background: #FDD835;
+            border: none;
+            padding: 16px 40px;
+            border-radius: 100px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            color: #5c471a;
+            box-shadow: 0 8px 0 #d4a82a;
+            cursor: pointer;
+            transition: 0.08s linear;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        .password-wrapper button:active { transform: translateY(6px); box-shadow: 0 2px 0 #d4a82a; }
+        .error-msg {
+            margin-top: 18px;
+            font-size: 1.3rem;
+            color: #b85a3a;
+            background: #ffded0;
+            padding: 10px 26px;
+            border-radius: 60px;
+            display: inline-block;
+            opacity: 0;
+            transition: 0.2s;
+            font-weight: 700;
+        }
+        .error-msg.show { opacity: 1; }
+
+        /* Question */
+        .question-section {
+            background: rgba(255, 245, 210, 0.7);
+            border-radius: 60px;
+            padding: 22px 16px 28px;
+            margin: 12px 0 20px;
+            text-align: center;
+            border: 2px solid #FFE082;
+            display: none;
+            animation: fadeSlide 0.5s ease;
+        }
+        .question-section.active { display: block; }
+        .question-section h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #9c7a3a;
+            margin-bottom: 18px;
+            word-break: break-word;
+        }
+        .scale-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 10px 0 16px;
+        }
+        .scale-btn {
+            background: #FFF3CD;
+            border: 3px solid #FFE082;
+            width: 58px;
+            height: 58px;
+            border-radius: 60px;
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            color: #7a5f2b;
+            box-shadow: 0 6px 0 #dbb05c;
+            cursor: pointer;
+            transition: 0.08s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .scale-btn:hover { background: #FFE082; }
+        .scale-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #dbb05c; }
+        .scale-btn.selected {
+            background: #FDD835;
+            box-shadow: 0 4px 0 #b88a3a;
+            transform: scale(1.05);
+            border-color: #FDD835;
+        }
+        .scale-feedback {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #7a5f2b;
+            margin-top: 14px;
+            min-height: 3.4rem;
+            padding: 10px 20px;
+            background: #FFFBEE;
+            border-radius: 60px;
+            display: inline-block;
+            max-width: 100%;
+            word-break: break-word;
+        }
+        #confirmScaleBtn {
+            margin-top: 20px;
+            background: #FDD835;
+            border: none;
+            padding: 14px 44px;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            color: #5c471a;
+            box-shadow: 0 8px 0 #d4a82a;
+            cursor: pointer;
+            transition: 0.08s linear;
+        }
+        #confirmScaleBtn:active { transform: translateY(6px); box-shadow: 0 2px 0 #d4a82a; }
+
+        /* Main */
+        .main-content {
+            display: none;
+            animation: fadeSlide 0.6s ease;
+            margin-top: 8px;
+        }
+        .main-content.active { display: block; }
+        @keyframes fadeSlide {
+            0% { opacity: 0; transform: translateY(25px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Logo - كبير وواضح */
+        .site-logo {
+            text-align: center;
+            margin: 6px 0 28px;
+        }
+        .site-logo img {
+            width: 100%;
+            max-width: 600px;
+            max-height: 280px;
+            height: auto;
+            border-radius: 40px;
+            box-shadow: 0 14px 40px rgba(200, 160, 80, 0.3);
+            border: 5px solid #FFE082;
+            object-fit: contain;
+            background: #FFFBEE;
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 22px;
+            margin: 20px 0 10px;
+        }
+        .card-item {
+            background: rgba(255, 250, 230, 0.9);
+            backdrop-filter: blur(2px);
+            -webkit-backdrop-filter: blur(2px);
+            border-radius: 40px;
+            padding: 22px 12px 18px;
+            border: 3px solid #FFE082;
+            box-shadow: 0 8px 0 #dbb05c, 0 8px 20px rgba(200, 160, 80, 0.1);
+            cursor: pointer;
+            transition: 0.15s ease;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+        .card-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 14px 0 #dbb05c, 0 18px 30px rgba(200, 160, 80, 0.2);
+            background: #FFFBEE;
+        }
+        .card-item .icon {
+            font-size: 2.6rem;
+            line-height: 1;
+            color: #b88a4b;
+        }
+        .card-item .icon svg { width: 48px; height: 48px; fill: #b88a4b; }
+        .card-item .title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #5c471a;
+            margin-top: 4px;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+        .card-item .sub {
+            font-size: 0.9rem;
+            color: #9c7a3a;
+            font-weight: 600;
+        }
+
+        /* Popup - Fullscreen with no margins */
+        .popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: #FFF9E6;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: none;
+            justify-content: center;
+            align-items: flex-start;
+            z-index: 10000;
+            padding: 0;
+            overflow-y: auto;
+        }
+        .popup-overlay.show { display: flex; }
+        .popup-content {
+            background: #FFFBEE;
+            width: 100%;
+            min-height: 100vh;
+            max-width: 100%;
+            border-radius: 0;
+            padding: 28px 24px 40px;
+            box-shadow: none;
+            border: none;
+            animation: popIn 0.25s ease;
+            overflow-y: auto;
+        }
+        @keyframes popIn {
+            0% { transform: scale(0.96); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .popup-close {
+            position: sticky;
+            top: 0;
+            float: left;
+            background: #FFE082;
+            border: none;
+            width: 56px;
+            height: 56px;
+            border-radius: 60px;
+            font-size: 2rem;
+            font-weight: 800;
+            color: #5c471a;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #dbb05c;
+            transition: 0.08s linear;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            z-index: 10;
+        }
+        .popup-close:active { transform: translateY(4px); box-shadow: 0 2px 0 #dbb05c; }
+        .popup-content h3 {
+            font-size: 2rem;
+            font-weight: 900;
+            color: #7a5f2b;
+            margin: 6px 0 20px;
+            border-bottom: 4px dashed #FFE082;
+            padding-bottom: 14px;
+            word-break: break-word;
+            line-height: 1.4;
+        }
+        .popup-content p, .popup-content li {
+            font-size: 1.2rem;
+            line-height: 2.1;
+            color: #3d3119;
+            margin-bottom: 14px;
+            word-break: break-word;
+        }
+        .popup-content ul {
+            list-style: none;
+            padding-right: 8px;
+        }
+        .popup-content ul li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .popup-content ul li::before {
+            content: "✦";
+            font-size: 1.5rem;
+            color: #dbb05c;
+            margin-left: 10px;
+            flex-shrink: 0;
+        }
+        .popup-images {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            justify-content: center;
+            margin: 18px 0;
+        }
+        .popup-images img {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 30px;
+            border: 3px solid #FFE082;
+            box-shadow: 0 6px 16px rgba(200, 160, 80, 0.15);
+            object-fit: contain;
+            background: #FFF9E6;
+        }
+        .popup-images.small img { max-height: 140px; }
+        .popup-buttons {
+            display: flex;
+            gap: 24px;
+            justify-content: center;
+            margin: 24px 0 10px;
+            flex-wrap: wrap;
+        }
+        .popup-buttons button {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 60px;
+            font-size: 1.8rem;
+            font-weight: 800;
+            font-family: 'Cairo', sans-serif;
+            cursor: pointer;
+            box-shadow: 0 8px 0 #b88a4b;
+            transition: 0.08s linear;
+            color: #5c471a;
+            min-width: 120px;
+        }
+        .popup-buttons button:active { transform: translateY(6px); box-shadow: 0 2px 0 #b88a4b; }
+        .btn-yes { background: #A5D6A7; }
+        .btn-no { background: #EF9A9A; }
+        .popup-result-img {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .popup-result-img img {
+            max-width: 100%;
+            max-height: 320px;
+            border-radius: 30px;
+            border: 4px solid #FFE082;
+            object-fit: contain;
+        }
+
+        /* Shake */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-12px); }
+            40% { transform: translateX(12px); }
+            60% { transform: translateX(-6px); }
+            80% { transform: translateX(6px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            body { padding: 10px; }
+            .container { padding: 16px 14px 22px; border-radius: 40px; }
+            .password-section { padding: 20px 14px 24px; border-radius: 50px; }
+            .password-section label { font-size: 1.5rem; }
+            .password-wrapper input { font-size: 1.1rem; padding: 14px 16px; min-width: 140px; }
+            .password-wrapper button { font-size: 1.3rem; padding: 12px 24px; }
+            .question-section { padding: 18px 12px 22px; }
+            .question-section h2 { font-size: 1.7rem; }
+            .scale-btn { width: 48px; height: 48px; font-size: 1.2rem; }
+            .scale-feedback { font-size: 1.2rem; padding: 8px 16px; }
+            #confirmScaleBtn { font-size: 1.3rem; padding: 12px 30px; }
+            .site-logo img { max-height: 180px; border-width: 4px; }
+            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; }
+            .card-item { padding: 16px 10px 14px; }
+            .card-item .title { font-size: 1rem; }
+            .popup-content { padding: 20px 16px 30px; }
+            .popup-content h3 { font-size: 1.6rem; }
+            .popup-content p, .popup-content li { font-size: 1.05rem; line-height: 1.9; }
+            .popup-close { width: 48px; height: 48px; font-size: 1.6rem; }
+            .popup-buttons button { font-size: 1.4rem; padding: 10px 24px; min-width: 80px; }
+            .loading-icon { width: 100px; height: 100px; }
+            .loading-text { font-size: 1.4rem; padding: 8px 24px; }
+        }
+
+        @media (max-width: 400px) {
+            .cards-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+            .card-item .title { font-size: 0.9rem; }
+            .popup-content p, .popup-content li { font-size: 0.95rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-icon">
+            <svg viewBox="0 0 120 120">
+                <rect x="30" y="20" width="60" height="80" rx="30" ry="30" fill="#FFF3CD" stroke="#dbb05c" stroke-width="4"/>
+                <rect x="30" y="20" width="60" height="40" rx="20" ry="20" fill="#FDD835" stroke="#dbb05c" stroke-width="4"/>
+                <line x1="30" y1="40" x2="90" y2="40" stroke="#dbb05c" stroke-width="4"/>
+                <circle cx="60" cy="60" r="12" fill="#FFF3CD" stroke="#dbb05c" stroke-width="3"/>
+                <circle cx="60" cy="80" r="10" fill="#FDD835" stroke="#dbb05c" stroke-width="3"/>
+                <path d="M50,55 L70,55 L70,65 L50,65 Z" fill="#dbb05c"/>
+                <path d="M52,75 L68,75 L68,85 L52,85 Z" fill="#dbb05c"/>
+                <rect x="56" y="52" width="8" height="16" rx="2" fill="#EF9A9A" transform="rotate(45,60,60)"/>
+                <rect x="52" y="56" width="16" height="8" rx="2" fill="#EF9A9A" transform="rotate(45,60,60)"/>
+            </svg>
+        </div>
+        <div class="loading-text">✦ جاري التحميل ✦</div>
+    </div>
+
+    <div class="container" id="appContainer">
+
+        <!-- Password -->
+        <div class="password-section" id="passwordSection">
+            <label>✦ كلمة المرور ✦</label>
+            <div class="password-wrapper">
+                <input type="password" id="passwordInput" placeholder="•••••••" autocomplete="off">
+                <button id="unlockBtn">✦ افتحي ✦</button>
+            </div>
+            <div id="errorMsg" class="error-msg">✦ كلمة السر غير صحيحة ✦</div>
+            <div style="margin-top:10px; font-size:1.1rem; color:#b88a4b; opacity:0.8;">(ببو ركز )</div>
+        </div>
+
+        <!-- Question -->
+        <div class="question-section" id="questionSection">
+            <h2>✦ كم من 10 ببو حبيبي مصدع اليوم ؟ ✦ <span style="font-size:2.6rem;">🥹💔</span></h2>
+            <div class="scale-container" id="scaleContainer"></div>
+            <div class="scale-feedback" id="scaleFeedback">✦ اختاري رقماً ✦</div>
+            <button id="confirmScaleBtn">✦ تأكيد ✦</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+
+            <!-- Logo -->
+            <div class="site-logo">
+                <img src="https://i.ibb.co/rKBT39Tn/f80dbc6c10c71ce804fa90fd75035429.jpg" alt="شعار ببو">
+            </div>
+
+            <!-- Cards -->
+            <div class="cards-grid" id="cardsGrid"></div>
+
+        </div>
+    </div>
+
+    <!-- Popup Fullscreen -->
+    <div class="popup-overlay" id="popupOverlay">
+        <div class="popup-content" id="popupContent">
+            <button class="popup-close" id="popupClose">✕</button>
+            <h3 id="popupTitle"></h3>
+            <div id="popupBody"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            const CORRECT_PASSWORD = 'ببو لاسع';
+
+            // ردود مستويات الصداع الجديدة
+            const scaleReplies = [
+                { value: 1, reply: '✦ يا سلام، ببو مبسوط اليوم!🥹 ✦' },
+                { value: 2, reply: '✦ خفيف خفيف، بس ببو انتبه لحالك واشرب مي 😠✦' },
+                { value: 3, reply: '✦ شوي شوي بدأ الصداع عند ببو حبيبي💔✦' },
+                { value: 4, reply: '✦ ببو حبيبي مصدع ☝🏻💔وبحتاج راحة ✦' },
+                { value: 5, reply: '✦ الببو تاعييي مصدع ولازم اعتني فيه 🥹💔💔✦' },
+                { value: 6, reply: '✦ الصداع بضايق الببو تاعي💔💔✦' },
+                { value: 7, reply: '✦ ببو تعبان، محتاج عناية وحضن حالا 🥹💔.✦' },
+                { value: 8, reply: '✦ صداع قوي، خذي مسكن يا ببو ممنوع تهملي حالك😠💔✦' },
+                { value: 9, reply: '✦ ببو مصدع كتير💔🥹ببو بتألم✦' },
+                { value: 10, reply: '✦ دصيّحح💔💔هادا ببو حبيبي رفضتت ببو يتوجع كتير💔🥹 ✦' }
+            ];
+
+            // بيانات الخانات (نفسها مع إضافة الصور المطلوبة)
+            const cardData = [
+                {
+                    id: 'card1',
+                    icon: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="20" fill="none" stroke="#b88a4b" stroke-width="3"/><path d="M12,24 L36,24 M24,12 L24,36" stroke="#b88a4b" stroke-width="3"/></svg>`,
+                    title: 'صداع الشقيقة (الشقيقة والصداع حوالين عيون صاصي)',
+                    content: `
+                        <p><strong>بالعامية للببو :</strong></p>
+                        <p>"يا قلبي صبصب ونن عيوني سلامة راسك وعيونك من كل وجع أنا بعرف اديش وجع الشقيقة مستفز وبستنزف كل طاقتكِ 💔 ولما يزيد عليه كمان الصداع الأمامي وتحسي عيونك زي الحجر، بكون نفسي آخد كل الوجع عنكِ جد💔 هاد الوجع يا ببو حبيبي مش لازم تتعايشي معه و وعيونك الحلوين ما بلبقلهم الوجع صوصتي رفضت جد ببو عيونه يوجعوه🥹."</p>
+                        <p><strong>• السبب العلمي يا ببو :</strong> انحراف الوتيرة بنسبة 90% عامل إغلاق شبه كامل للمجرى التنفسي، هاد الإشي بقلل الأكسجين وبزيد ضغط الجيوب الأنفية (الجيوب الجبهية وحول العين)، فبصير الصداع مزدوج: شقيقة عصبية + صداع ضغط جيوب (اللي بخلي العين تحسها محجرة).</p>
+                        <p><strong>• عادات لازم الببو يغيرها:</strong> الاستسلام لنوبات الشقيقة بدون تتبع.</p>
+                        <p><strong>• منتجات وعلاجات مقترحة:</strong></p>
+                        <ul>
+                            <li><strong>كمادات الجيل الباردة (Cooling Gel Sheets/Masks):</strong> ماسك خاص للعيون والجبهة ينحط بالثلاجة، بقلل تمدد الأوعية الدموية وبخفف شعور "الحجر" بالعين فوراً.</li>
+                            <li><strong>بخاخات المحلول الملحي الفوق-متطورة (Hypertonic Saline Sprays):</strong> لترطيب الأنف وتخفيف ضغط الجيوب الناتجة عن انحراف الوتيرة.</li>
+                            <li><strong>زيارة طبيب أعصاب وطبيب أنف وأذن وحنجرة:</strong> الشقيقة بحاجة "لعلاج وقائي" (Preventative treatment) مش بس مسكنات وقت الوجع، وانحراف الوتيرة بنسبة 90% غالباً بحتاج عملية بسيطة (تعديل وتيرة) وهاد رح يحل 50% من مشكلة الصداع الأمامي! صبصب مشان الله اعملي العملية💔رح تغير حياتك جد</li>
+                        </ul>
+                    `
+                },
+                {
+                    id: 'card2',
+                    icon: `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18" fill="none" stroke="#b88a4b" stroke-width="3"/><path d="M12,12 L36,36 M36,12 L12,36" stroke="#b88a4b" stroke-width="3"/></svg>`,
+                    title: 'ببو متوتر بضر أذنه💔 (التوتر، الأغاني العالية، والطنين)',
+                    content: `
+                        <p><strong>ببو حبيبي💔:</strong></p>
+                        <p>"صبصوبتي وروحي بقهرني كتير انك بتتوتري وما بهونلي فيكِ ابدا تحسي بهيك مشاعر لحالك ، ممنوع الببو تاعي يهرب من مشكلة لمشكلة 🥹 لو سمحتي صوصتي ما تستخدمي الصوت العالي بالسماعات بدي اضل احكي معك لما نصير كبار وتسمعيني منيح وبدي ببو حبيبي ما يحس بطنين بأذنه ، لما تتوتري احكي معي صبصب انا دايما رح استناكِ"</p>
+                        <p><strong>• السبب العلمي يا ببو :</strong> الصوت اللي بوصل لـ 90 ديسبل (وهو عتبة الخطر على الخلايا الشعرية داخل القوقعة) لفترات مستمرة بيعمل صدمة صوتية (Acoustic trauma)، والنتيجة هي "الطنين" (Tinnitus). التوتر أصلاً بفرز هرمون الكورتيزول اللي بضيق الأوعية الدموية، ولما تجتمع الأغاني العالية مع التوتر، الطنين والصداع بنفجروا مع بعض وبتزيد كل مشاكل ببو حبيبي.</p>
+                        <p><strong>• عادات لازم الببو يغيرها:</strong> سماع الأغاني بصوت عالي جداً وقت الزعل أو التوتر.</p>
+                        <p><strong>• منتجات وعادات بديلة:</strong></p>
+                        <ul>
+                            <li><strong>تفعيل ميزة تحديد الصوت (Volume Limiter):</strong> ببو فعل خيار تحديد الصوت بالتلفون بحيث ما يتعدى 70-75% (تحت الـ 80 ديسبل).</li>
+                            <li><strong>تطبيق الضوضاء البيضاء أو الخضراء (White/Green Noise apps):</strong> وقت التوتر أو للنوم، هاد الصوت بظليّل على الطنين وبيريح الدماغ بدون ما يضره.</li>
+                        </ul>
+                        <div class="popup-images">
+                            <img src="https://i.ibb.co/qLYxzxJc/a07d553093c76c3e9158e4f2715f78e4.jpg" alt="سماعة">
+                        </div>
+                        <p style="text-align:center; font-size:1.5rem; font-weight:800; color:#b85a3a;">الببو اللاسع صاصي وهو بدمر جهازه السمعي</p>
+                    `
+                },
+                {
+                    id: 'card3',
+                    icon: `<svg viewBox="0 0 48 48"><path d="M24,6 L24,42 M12,18 L36,18 M12,30 L36,30" stroke="#b88a4b" stroke-width="3"/><circle cx="24" cy="24" r="16" fill="none" stroke="#b88a4b" stroke-width="3"/></svg>`,
+                    title: 'اساس الجفاف والصداع (شرب الماء والسهر)',
+                    content: `
+                        <p><strong>يا ببو😠:</strong></p>
+                        <p>"ببو ركزز كيف بدك الصداع يتركك وأنتِ حارمة جسمك من المي؟ ممنوع يا صاصي المي اساس دماغك الببو حرفيا وقلة شربك للمي بتضر كل جسمك وبتزيد صداعك اكتر ما تتصوري والسهر بكمل عليكِ وبحرم دماغكِ يرتاح صبصوبتي الغالية عشان خاطري وعشان صحتكِ مشان الله المي والسهر هم أول خطوتين بإيدك عشان توقفي هاد الصداع المستمر خلينا نحل مشكلة ببو حبيبي🥹💔."</p>
+                        <p><strong>• السبب العلمي المترابط:</strong> الجفاف (Dehydration) هو أشهر محفز لنوبات الشقيقة (Migraine trigger)، لأنه بقلل حجم الدم وبقلل تدفق الأكسجين للدماغ، فتنقبض الأوعية وتتوسع بشكل مفاجئ مسببة نوبة شقيقة حادة. والسهر بضرب الساعة البيولوجية وبمنع الدماغ من تنظيف السموم العصبية اللي بتتراكم خلال اليوم.</p>
+                        <p><strong>• عادات لازم الببو يغيرها :</strong> قلة شرب الماء، السهر لأوقات متأخرة.</p>
+                        <p><strong>• منتجات وعادات بديلة:</strong></p>
+                        <ul>
+                            <li><strong>مطرة ماء ذكية أو مقسمة بالساعات (Motivator Water Bottle):</strong> مطرة سعتها 2 لتر بتعبيها وبتشربيها كاملة صبصب اجباري.</li>
+                            <li><strong>تنظيم النوم:</strong> تثبيت موعد النوم حتى بأيام العطل، لأن اضطراب النوم هو العدو الأول للشقيقة.</li>
+                        </ul>
+                        <div class="popup-images">
+                            <img src="https://i.ibb.co/fzRtMW09/1fd84329129effda11cdab01216d87dc.jpg" alt="ماء 1">
+                            <img src="https://i.ibb.co/4nG3ckqm/b08319de6e00c903e995f76193dde859.jpg" alt="ماء 2">
+                          
+                        </div>
+                        <div class="popup-images">
+                            <img src="https://i.ibb.co/xSb2DG7Q/02e278b2ca4a912cfd3efd26e1b770b6.jpg" alt="نوم">
+                        </div>
+                        <p style="text-align:center; font-size:1.5rem; font-weight:800; color:#7a5f2b;">ببو نام بكير عشان تكون شطور زي عمو ضفدوع</p>
+                    `
+                },
+                {
+                    id: 'card4',
+                    icon: `<svg viewBox="0 0 48 48"><path d="M14,10 L34,10 L38,24 L34,38 L14,38 L10,24 Z" fill="none" stroke="#b88a4b" stroke-width="3"/><circle cx="24" cy="24" r="6" fill="none" stroke="#b88a4b" stroke-width="3"/><path d="M18,18 L30,30 M30,18 L18,30" stroke="#b88a4b" stroke-width="3"/></svg>`,
+                    title: 'إيد الببو اليمين (إصابة الببو القديمة وعلاجها)',
+                    content: `
+                        <p><strong>ببو بعطيه ايدي لو احتاجها🥹:</strong></p>
+                        <p>"صبصوبتي ايدك الببو لما انكسرت انجبرت وضلت بدون حركة ٣ أشهر وهاد الاشي بخليها يابسة وبتتعب من اي مجهود بعمله الببو زي الكتابة ، ممنوع إيد الببو تضل ضعيفة ورح نبلش نعمل علاج طبيعي للببو عشان يعرف يحمل لجونتي بايده اليمين"</p>
+                        <p><strong>• السبب العلمي المترابط:</strong> الكسر تحت الأصبع الصغير (غالباً كسر Boxer's Fracture أو كسر العظمة المشطية الخامسة) والجبس لمدة 3 أشهر (وهي فترة طويلة جداً) بسبّب تصلب بالمفاصل (Joint stiffness) وضمور بسيط بالعضلات المحيطة وأوتار اليد، وعدم عمل علاج طبيعي وقتها خلّى الأوتار تلتحم بطريقة غير مرنة، لهيك أي مجهود أو كتابة بسبب جهد زائد وألم حاد.</p>
+                        <p><strong>• عادات لازم تتغير:</strong> إجهاد اليد بالعمل أو الكتابة المستمرة دون فترات راحة واهمال العلاج الطبيعي المستمر والدوري لليد.</p>
+                        <p><strong>• منتجات وعلاجات مقترحة:</strong></p>
+                        <ul>
+                            <li><strong>كرة الطين الطبية أو سيلكون تقوية الأصابع (Hand Therapy Putty / Grip Strengthener):</strong> قطع سيلكون مرنة بتضغطي عليها وانتِ قاعدة بتدرسي أو بتحضري إشي، بترجع تبني عضلات اليد الببو.</li>
+                            <li><strong>قلم مريح للكتابة (Ergonomic Pen):</strong> أقلام عريضة ومبطنة بجل بتقلل الضغط على عظام المشط والأصابع أثناء الكتابة.</li>
+                            <li><strong>العلاج الطبيعي المنزلي المتأخر:</strong> عمل مغاطس ماء دافئ لإيدها لمدة 10 دقائق قبل الكتابة لزيادة مرونة الأوتار، ومساج خفيف بزيت زيتون أو كريم مسكن (مثل Voltaren emulgel).</li>
+                        </ul>
+                        <div class="popup-images">
+                            <img src="https://i.ibb.co/cPqmtR7/e43a12e18059bc8d23f30ed2c734b803.jpg" alt="علاج طبيعي">
+                        </div>
+                        <p style="text-align:center; font-size:1.6rem; font-weight:800; color:#b85a3a;">(ببو حبيبي تسمحلي اكون معالجتك الطبيعية ؟🥹)</p>
+                        <div class="popup-buttons">
+                            <button class="btn-yes" id="physioYes">آه</button>
+                            <button class="btn-no" id="physioNo">نؤ</button>
+                        </div>
+                        <div class="popup-result-img" id="physioResult" style="display:none;"></div>
+                    `
+                }
+            ];
+
+            // DOM refs
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const passwordSection = document.getElementById('passwordSection');
+            const passwordInput = document.getElementById('passwordInput');
+            const unlockBtn = document.getElementById('unlockBtn');
+            const errorMsg = document.getElementById('errorMsg');
+            const questionSection = document.getElementById('questionSection');
+            const scaleContainer = document.getElementById('scaleContainer');
+            const scaleFeedback = document.getElementById('scaleFeedback');
+            const confirmScaleBtn = document.getElementById('confirmScaleBtn');
+            const mainContent = document.getElementById('mainContent');
+            const cardsGrid = document.getElementById('cardsGrid');
+            const popupOverlay = document.getElementById('popupOverlay');
+            const popupClose = document.getElementById('popupClose');
+            const popupTitle = document.getElementById('popupTitle');
+            const popupBody = document.getElementById('popupBody');
+
+            let selectedScale = null;
+
+            // Build scale
+            function buildScale() {
+                scaleContainer.innerHTML = '';
+                for (let i = 1; i <= 10; i++) {
+                    const btn = document.createElement('button');
+                    btn.className = 'scale-btn';
+                    btn.dataset.value = i;
+                    btn.textContent = i;
+                    btn.addEventListener('click', function() {
+                        document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+                        this.classList.add('selected');
+                        selectedScale = i;
+                        const reply = scaleReplies.find(r => r.value === i);
+                        scaleFeedback.textContent = reply ? reply.reply : '✦ اختيارك ✦';
+                    });
+                    scaleContainer.appendChild(btn);
+                }
+            }
+            buildScale();
+
+            // Build cards
+            function buildCards() {
+                cardsGrid.innerHTML = '';
+                cardData.forEach(card => {
+                    const div = document.createElement('div');
+                    div.className = 'card-item';
+                    div.innerHTML = `
+                        <div class="icon">${card.icon}</div>
+                        <div class="title">${card.title}</div>
+                        <div class="sub">✦ اضغطي للتفاصيل ✦</div>
+                    `;
+                    div.addEventListener('click', () => openPopup(card));
+                    cardsGrid.appendChild(div);
+                });
+            }
+            buildCards();
+
+            // Popup - fullscreen
+            function openPopup(card) {
+                popupTitle.textContent = card.title;
+                popupBody.innerHTML = card.content;
+                popupOverlay.classList.add('show');
+                document.body.style.overflow = 'hidden';
+
+                if (card.id === 'card4') {
+                    const yesBtn = document.getElementById('physioYes');
+                    const noBtn = document.getElementById('physioNo');
+                    const resultDiv = document.getElementById('physioResult');
+                    if (yesBtn) {
+                        yesBtn.onclick = function() {
+                            resultDiv.style.display = 'block';
+                            resultDiv.innerHTML = `<img src="https://i.ibb.co/dJXPT5y2/54714a6faa5fdfdce4c9e37f0ba91ec6.jpg" alt="آه">`;
+                        };
+                    }
+                    if (noBtn) {
+                        noBtn.onclick = function() {
+                            resultDiv.style.display = 'block';
+                            resultDiv.innerHTML = `<img src="https://i.ibb.co/mC3MV9fw/893711e67429a71076fc062e330f2a6a.jpg" alt="نؤ">`;
+                        };
+                    }
+                }
+            }
+
+            function closePopup() {
+                popupOverlay.classList.remove('show');
+                document.body.style.overflow = '';
+                const resultDiv = document.getElementById('physioResult');
+                if (resultDiv) { resultDiv.style.display = 'none'; resultDiv.innerHTML = ''; }
+            }
+
+            popupClose.addEventListener('click', closePopup);
+            popupOverlay.addEventListener('click', function(e) {
+                if (e.target === this) closePopup();
+            });
+
+            // Password
+            function unlock() {
+                const entered = passwordInput.value.trim();
+                if (entered === CORRECT_PASSWORD) {
+                    errorMsg.classList.remove('show');
+                    passwordSection.style.display = 'none';
+                    questionSection.classList.add('active');
+                } else {
+                    errorMsg.classList.add('show');
+                    passwordSection.style.animation = 'shake 0.3s ease';
+                    setTimeout(() => { passwordSection.style.animation = ''; }, 400);
+                }
+            }
+            unlockBtn.addEventListener('click', unlock);
+            passwordInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); unlock(); } });
+
+            // Confirm scale
+            confirmScaleBtn.addEventListener('click', function() {
+                if (selectedScale === null) {
+                    scaleFeedback.textContent = '✦ الرجاء اختيار رقم من 1 إلى 10 ✦';
+                    return;
+                }
+                questionSection.classList.remove('active');
+                mainContent.classList.add('active');
+                mainContent.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            // Hide loading
+            setTimeout(() => {
+                loadingOverlay.classList.add('hide');
+            }, 2500);
+
+            // Shake style
+            const styleShake = document.createElement('style');
+            styleShake.textContent = `
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    20% { transform: translateX(-12px); }
+                    40% { transform: translateX(12px); }
+                    60% { transform: translateX(-6px); }
+                    80% { transform: translateX(6px); }
+                }
+            `;
+            document.head.appendChild(styleShake);
+
+        })();
+    </script>
+</body>
+</html>
